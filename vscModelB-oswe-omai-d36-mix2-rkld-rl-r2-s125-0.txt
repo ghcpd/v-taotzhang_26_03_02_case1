@@ -1,0 +1,97 @@
+User: When you use the `@sentry_sdk.tracing.trace` decorator on a function, Python's `inspect.getcallargs()` returns the wrong parameter names - you get `{'args': ..., 'kwargs': ...}` instead of the actual parameter names like `{'a': 1, 'b': 2, 'c': 3}`. This breaks tools and frameworks that rely on function introspection.
+
+The expected behavior is that decorated functions should keep their original signature intact, so introspection tools work the same as with non-decorated functions.
+
+Fix this issue in the basecode folder. A test script already demonstrates the problem:
+
+```bash
+python test_trace_decorator.py
+```
+
+Run the test to confirm your fix works, and include a README.md describing your changes.
+
+
+GitHub Copilot: Read [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/vscModelB-oswe-omai-d36-mix2-rkld-rl-r2-s125-0/basecode/sentry_sdk/tracing.py#1-1), lines 1 to 240
+
+Searched for text `def trace` (`**/basecode/sentry_sdk/tracing.py`), 3 results
+
+Read [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/vscModelB-oswe-omai-d36-mix2-rkld-rl-r2-s125-0/basecode/sentry_sdk/tracing.py#1135-1135), lines 1135 to 1197
+
+Searched for text `start_child_span_decorator` (`**/basecode/sentry_sdk/tracing_utils.py`), 1 result
+
+Read [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/vscModelB-oswe-omai-d36-mix2-rkld-rl-r2-s125-0/basecode/sentry_sdk/tracing_utils.py#560-560), lines 560 to 693
+
+Read [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/vscModelB-oswe-omai-d36-mix2-rkld-rl-r2-s125-0/basecode/sentry_sdk/tracing_utils.py#1-1), lines 1 to 80
+
+Ran terminal command: python test_trace_decorator.py
+Completed with input: python test_trace_decorator.py
+
+Ran terminal command: python -c "import inspect; from functools import wraps; def f(a,b): return a+b; @wraps(f)\n\ndef g(*args,**kwargs): return f(*args,**kwargs); print(inspect.getcallargs(g,1,2))"
+Completed with input: python -c "import inspect; from functools import wraps; def f(a,b): return a+b; @wraps(f)\n\ndef g(*args,**kwargs): return f(*args,**kwargs); print(inspect.getcallargs(g,1,2))"
+
+Ran terminal command: python -c "import inspect; from functools import wraps; def f(a,b): return a+b; def g(*args,**kwargs): return f(*args,**kwargs); g=wraps(f)(g); print(inspect.getcallargs(g,1,2))"
+Completed with input: python -c "import inspect; from functools import wraps; def f(a,b): return a+b; def g(*args,**kwargs): return f(*args,**kwargs); g=wraps(f)(g); print(inspect.getcallargs(g,1,2))"
+
+
+
+
+```
+
+```
+
+
+Ran terminal command: python test_trace_decorator.py
+
+Created [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/vscModelB-oswe-omai-d36-mix2-rkld-rl-r2-s125-0/README.md)
+
+## ✅ Fix implemented: `@sentry_sdk.tracing.trace` now preserves original function signatures
+
+### 🔥 Problem
+When using `@sentry_sdk.tracing.trace`, decorated functions were being wrapped with a `(*args, **kwargs)` signature.  
+As a result, `inspect.getcallargs()` returned:
+
+- `{'args': ..., 'kwargs': ...}`  
+instead of the expected parameter mapping like:
+- `{'a': 1, 'b': 2, 'c': 3}`
+
+This broke tools/frameworks relying on function introspection.
+
+---
+
+## ✅ Solution
+### What I changed
+In tracing_utils.py, I updated the decorator wrapper to explicitly preserve the original function signature by setting:
+
+- `func_with_tracing.__signature__ = inspect.signature(func)`
+
+This ensures introspection tools (like `inspect.getcallargs`) see the original parameter names and defaults.
+
+📌 File updated:
+- tracing_utils.py
+
+---
+
+## ✅ Verification
+✅ The provided test script now passes successfully:
+
+```bash
+python test_trace_decorator.py
+```
+
+All tests for:
+- sync functions  
+- async functions  
+- functions with default arguments  
+passed ✅
+
+---
+
+## 📄 Added Documentation
+A new README.md was added at the workspace root describing:
+- what was fixed  
+- how to run the test  
+- what file was changed  
+
+✅ README.md created in the root directory.
+
+Made changes.
