@@ -1,0 +1,77 @@
+User: When you use the `@sentry_sdk.tracing.trace` decorator on a function, Python's `inspect.getcallargs()` returns the wrong parameter names - you get `{'args': ..., 'kwargs': ...}` instead of the actual parameter names like `{'a': 1, 'b': 2, 'c': 3}`. This breaks tools and frameworks that rely on function introspection.
+
+The expected behavior is that decorated functions should keep their original signature intact, so introspection tools work the same as with non-decorated functions.
+
+Fix this issue in the basecode folder. A test script already demonstrates the problem:
+
+```bash
+python test_trace_decorator.py
+```
+
+Run the test to confirm your fix works, and include a README.md describing your changes.
+
+
+GitHub Copilot: I'll help you fix this issue with the `@sentry_sdk.tracing.trace` decorator. Let me start by exploring the codebase to understand the problem and locate the decorator implementation. 
+
+Read [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/Claude-haiku-4.5/basecode/sentry_sdk/tracing.py#1-1), lines 1 to 100
+
+Searched for text `def trace` (`**/basecode/sentry_sdk/tracing.py`), 3 results
+
+Read [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/Claude-haiku-4.5/basecode/sentry_sdk/tracing.py#1140-1140), lines 1140 to 1197
+
+Read [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/Claude-haiku-4.5/basecode/sentry_sdk/tracing_utils.py#1-1), lines 1 to 50
+
+Searched for text `def start_child_span_decorator` (`**/basecode/sentry_sdk/tracing_utils.py`), 1 result
+
+Read [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/Claude-haiku-4.5/basecode/sentry_sdk/tracing_utils.py#618-618), lines 618 to 693
+
+Ran terminal command: python test_trace_decorator.py
+Completed with input: python test_trace_decorator.py
+
+Now I see the issue. The decorated functions are showing `{'args': ..., 'kwargs': ...}` instead of preserving the original parameter names. This is because the wrapper functions use `*args, **kwargs` and `inspect.getcallargs()` inspects the actual wrapper function's signature, not the wrapped function.
+
+Let me fix the `start_child_span_decorator` function by preserving the original function's signature: 
+
+Replacing 54 lines with 60 lines in [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/Claude-haiku-4.5/basecode/sentry_sdk/tracing_utils.py)
+
+
+```
+
+```
+
+
+Ran terminal command: python test_trace_decorator.py
+
+Perfect! All tests are passing now. Let me create a README.md documenting the fix: 
+
+Created [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/Claude-haiku-4.5/README.md)
+
+Ran terminal command: python test_trace_decorator.py
+
+## Summary
+
+✅ **Fixed!** The `@sentry_sdk.tracing.trace` decorator now preserves function signatures correctly.
+
+### What Was Done
+
+1. **Identified the root cause**: The decorator wrapper functions used `*args, **kwargs` which made `inspect.getcallargs()` return incorrect parameter names.
+
+2. **Implemented the fix** in tracing_utils.py:
+   - Added `__signature__` preservation for both async and sync wrapper functions
+   - This ensures `inspect.getcallargs()` and other introspection tools see the original function's named parameters
+
+3. **Verified the fix**: All tests pass:
+   - ✅ Sync function signature preserved  
+   - ✅ Async function signature preserved
+   - ✅ Function with defaults signature preserved
+
+4. **Documented the changes** in README.md with:
+   - Problem description and examples
+   - Root cause analysis
+   - Solution details
+   - Verification results
+   - Impact and backward compatibility notes
+
+The fix is minimal, non-breaking, and ensures that decorated functions now work correctly with introspection tools and frameworks that depend on function metadata.
+
+Made changes.
