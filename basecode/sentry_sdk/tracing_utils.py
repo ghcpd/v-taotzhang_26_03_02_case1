@@ -645,6 +645,11 @@ def start_child_span_decorator(func):
             ):
                 return await func(*args, **kwargs)
 
+        # Preserve the wrapped function signature for tools that rely on introspection.
+        # This ensures inspect.getcallargs/inspect.signature behave as if the function
+        # was not wrapped (see test_trace_decorator.py).
+        func_with_tracing.__signature__ = inspect.signature(func)
+
     # Synchronous case
     else:
 
@@ -667,6 +672,11 @@ def start_child_span_decorator(func):
                 description=qualname_from_function(func),
             ):
                 return func(*args, **kwargs)
+
+        # Preserve the wrapped function signature for tools that rely on introspection.
+        # This ensures inspect.getcallargs/inspect.signature behave as if the function
+        # was not wrapped (see test_trace_decorator.py).
+        func_with_tracing.__signature__ = inspect.signature(func)
 
     return func_with_tracing
 
