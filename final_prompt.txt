@@ -1,0 +1,11 @@
+When you use the `@sentry_sdk.tracing.trace` decorator on a function, Python's `inspect.getcallargs()` returns the wrong parameter names - you get `{'args': ..., 'kwargs': ...}` instead of the actual parameter names like `{'a': 1, 'b': 2, 'c': 3}`. This breaks tools and frameworks that rely on function introspection.
+
+The expected behavior is that decorated functions should keep their original signature intact, so introspection tools work the same as with non-decorated functions.
+
+Fix this issue in the basecode folder. A test script already demonstrates the problem:
+
+```bash
+python test_trace_decorator.py
+```
+
+Run the test to confirm your fix works, and include a README.md describing your changes.

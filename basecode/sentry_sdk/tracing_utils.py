@@ -645,6 +645,13 @@ def start_child_span_decorator(func):
             ):
                 return await func(*args, **kwargs)
 
+        # Update the wrapper's signature so introspection tools see the original
+        try:
+            func_with_tracing.__signature__ = inspect.signature(func)
+        except Exception:
+            # Some callables (like builtins) may not have a signature; ignore
+            pass
+
     # Synchronous case
     else:
 
@@ -667,6 +674,12 @@ def start_child_span_decorator(func):
                 description=qualname_from_function(func),
             ):
                 return func(*args, **kwargs)
+
+        # copy signature explicitly to wrapped function
+        try:
+            func_with_tracing.__signature__ = inspect.signature(func)
+        except Exception:
+            pass
 
     return func_with_tracing
 
