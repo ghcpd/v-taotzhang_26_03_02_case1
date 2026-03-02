@@ -1,5 +1,6 @@
 from unittest import mock
 
+import inspect
 import pytest
 
 from sentry_sdk.tracing_utils import start_child_span_decorator
@@ -76,3 +77,37 @@ async def test_trace_decorator_async_no_trx():
                 "test_decorator.my_async_example_function",
             )
             assert result2 == "return_of_async_function"
+
+
+# ---------------------------------------------------------------------------
+# Additional tests for signature preservation
+# ---------------------------------------------------------------------------
+
+def test_trace_decorator_preserves_sync_signature():
+    def foo(a, b, c):
+        return a + b + c
+
+    wrapped = start_child_span_decorator(foo)
+    orig_args = inspect.getcallargs(foo, 1, 2, 3)
+    wrapped_args = inspect.getcallargs(wrapped, 1, 2, 3)
+    assert orig_args == wrapped_args
+
+
+def test_trace_decorator_preserves_async_signature():
+    async def foo(x, y, z):
+        return x * y * z
+
+    wrapped = start_child_span_decorator(foo)
+    orig_args = inspect.getcallargs(foo, 10, 20, 30)
+    wrapped_args = inspect.getcallargs(wrapped, 10, 20, 30)
+    assert orig_args == wrapped_args
+
+
+def test_trace_decorator_preserves_defaults():
+    def foo(name, count=10, flag=True):
+        return f"{name}: {count}, {flag}"
+
+    wrapped = start_child_span_decorator(foo)
+    orig_args = inspect.getcallargs(foo, "test")
+    wrapped_args = inspect.getcallargs(wrapped, "test")
+    assert orig_args == wrapped_args
