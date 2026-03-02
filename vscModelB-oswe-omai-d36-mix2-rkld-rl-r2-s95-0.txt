@@ -1,0 +1,101 @@
+User: When you use the `@sentry_sdk.tracing.trace` decorator on a function, Python's `inspect.getcallargs()` returns the wrong parameter names - you get `{'args': ..., 'kwargs': ...}` instead of the actual parameter names like `{'a': 1, 'b': 2, 'c': 3}`. This breaks tools and frameworks that rely on function introspection.
+
+The expected behavior is that decorated functions should keep their original signature intact, so introspection tools work the same as with non-decorated functions.
+
+Fix this issue in the basecode folder. A test script already demonstrates the problem:
+
+```bash
+python test_trace_decorator.py
+```
+
+Run the test to confirm your fix works, and include a README.md describing your changes.
+
+
+GitHub Copilot: Searched for text `def trace` (`**/basecode/sentry_sdk/**/*.py`), 7 results
+
+Read [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/vscModelB-oswe-omai-d36-mix2-rkld-rl-r2-s95-0/basecode/sentry_sdk/tracing.py#1120-1120), lines 1120 to 1197
+
+Searched for text `def start_child_span_decorator` (`**/basecode/sentry_sdk/tracing_utils.py`), 1 result
+
+Read [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/vscModelB-oswe-omai-d36-mix2-rkld-rl-r2-s95-0/basecode/sentry_sdk/tracing_utils.py#590-590), lines 590 to 693
+
+Ran terminal command: python -c "import inspect, functools
+
+def f(a,b,c):
+    return a+b+c
+
+@functools.wraps(f)
+def g(*args, **kwargs):
+    return f(*args, **kwargs)
+
+print('g spec:', inspect.getfullargspec(g))
+print('g callargs:', inspect.getcallargs(g,1,2,3))
+
+g.__signature__ = inspect.signature(f)
+print('g spec after __signature__:', inspect.getfullargspec(g))
+print('g callargs after __signature__:', inspect.getcallargs(g,1,2,3))"
+
+
+
+
+```
+
+```
+
+
+
+
+
+```
+
+```
+
+
+Ran terminal command: python test_trace_decorator.py
+
+Created [](file:///c%3A/Users/v-taotzhang/26_03_02/Bugbash_workflow/vscModelB-oswe-omai-d36-mix2-rkld-rl-r2-s95-0/README.md)
+
+## ✅ Fix applied: `@sentry_sdk.tracing.trace` now preserves the original function signature
+
+### 🧠 Root cause
+The decorator in tracing_utils.py wrapped the target function with a generic `(*args, **kwargs)` wrapper. That caused Python introspection tools like `inspect.getcallargs()` to see:
+
+```python
+{'args': ..., 'kwargs': ...}
+```
+
+instead of the real parameter names (`{'a': 1, 'b': 2, 'c': 3}`).
+
+---
+
+## ✅ What I changed
+### 🔧 Signature preservation
+In tracing_utils.py, both the sync and async wrappers now explicitly preserve the original signature:
+
+```python
+func_with_tracing.__signature__ = inspect.signature(func)
+```
+
+This ensures tools like `inspect.getcallargs()` and `inspect.signature()` report the same signature as the original function.
+
+---
+
+## ✅ Test verification
+I ran the provided script:
+
+```bash
+python test_trace_decorator.py
+```
+
+✅ All tests passed:
+- Sync signature preserved  
+- Async signature preserved  
+- Defaults preserved  
+
+---
+
+## 📌 Files updated
+- tracing_utils.py ✅ (signature preservation fix)
+- README.md ✅ (added summary of the change + verification steps)
+
+Made changes.
